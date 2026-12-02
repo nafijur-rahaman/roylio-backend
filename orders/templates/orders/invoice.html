@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Invoice {{ order.number }}</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; margin: 2rem auto; max-width: 780px; color: #111; }
+  h1 { margin: 0 0 .25rem; } .muted { color: #555; }
+  table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
+  th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #ddd; }
+  th.num, td.num { text-align: right; }
+  .totals { margin-top: 1rem; margin-left: auto; width: 260px; }
+  .totals div { display: flex; justify-content: space-between; padding: .2rem 0; }
+  .grand { font-weight: bold; border-top: 2px solid #111; }
+  @media print { body { margin: 0; } }
+</style>
+</head>
+<body>
+<h1>Invoice</h1>
+<p class="muted">Order {{ order.number }} &middot; {{ order.created_at|date:"Y-m-d H:i" }} &middot; Status: {{ order.get_status_display }}</p>
+<p><strong>Deliver to</strong><br>
+{{ order.address.recipient }}<br>{{ order.address.line1 }}{% if order.address.line2 %}, {{ order.address.line2 }}{% endif %}<br>
+{{ order.address.city }}{% if order.address.region %}, {{ order.address.region }}{% endif %} {{ order.address.postal_code }}, {{ order.address.country }}<br>
+Phone: {{ order.address.phone }}</p>
+{% if order.courier_name or order.tracking_number %}<p><strong>Courier</strong> {{ order.courier_name }} {% if order.tracking_number %}&middot; Tracking: {{ order.tracking_number }}{% endif %}</p>{% endif %}
+<table>
+<thead><tr><th>Item</th><th>SKU</th><th class="num">Unit price</th><th class="num">Qty</th><th class="num">Total</th></tr></thead>
+<tbody>
+{% for item in items %}<tr><td>{{ item.product_name }}</td><td>{{ item.sku }}</td><td class="num">{{ item.unit_price }}</td><td class="num">{{ item.quantity }}</td><td class="num">{{ item.line_total }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+<div class="totals">
+<div><span>Subtotal</span><span>{{ order.subtotal }} {{ order.currency }}</span></div>
+<div><span>Shipping</span><span>{{ order.shipping_fee }} {{ order.currency }}</span></div>
+<div class="grand"><span>Total</span><span>{{ order.total }} {{ order.currency }}</span></div>
+</div>
+{% if payment %}<p class="muted">Payment: {{ payment.get_method_display }} &middot; {{ payment.get_status_display }}{% if payment.paid_at %} on {{ payment.paid_at|date:"Y-m-d" }}{% endif %}</p>{% endif %}
+</body>
+</html>
